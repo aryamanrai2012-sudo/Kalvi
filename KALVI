@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kalvi AI">
+<title>Kalvi AI</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#f0f4ff;font-family:system-ui,-apple-system,sans-serif;color:#0f1729}
+input,textarea{font-size:16px!important;font-family:inherit}
+.page{position:fixed;inset:0;flex-direction:column;background:#f0f4ff;display:none}
+.page.on{display:flex}
+.hdr{display:flex;align-items:center;gap:12px;padding:12px 16px;background:#fff;border-bottom:1.5px solid #e0e7ff;flex-shrink:0}
+.hdr-title{font-size:18px;font-weight:800;flex:1}
+.back{background:#e6edff;border:none;border-radius:50%;width:38px;height:38px;font-size:22px;color:#3b6ef8;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px}
+.dock{display:flex;justify-content:space-around;padding:8px 4px 22px;background:#fff;border-top:1.5px solid #e0e7ff;flex-shrink:0}
+.dk{background:transparent;border:none;border-radius:12px;padding:5px 6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;color:#7380a0;font-weight:700;font-size:10px;font-family:inherit;min-width:48px}
+.dk.on{background:#e6edff;color:#3b6ef8}
+.dk-ic{font-size:22px;line-height:1}
+.card{background:#fff;border-radius:16px;padding:16px;margin-bottom:14px;border:1.5px solid #e0e7ff;box-shadow:0 2px 8px rgba(0,0,0,0.04)}
+.btn{width:100%;padding:13px;border:none;border-radius:14px;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit;color:#fff;margin-bottom:8px;display:block}
+.b-blue{background:linear-gradient(135deg,#3b6ef8,#6490fa)}
+.b-green{background:linear-gradient(135deg,#22c97a,#00b89c)}
+.b-purple{background:linear-gradient(135deg,#9b5de5,#6c3fca)}
+.b-orange{background:linear-gradient(135deg,#ff7c00,#ffb800)}
+.b-red{background:linear-gradient(135deg,#ff5c5c,#ff8c42)}
+textarea{width:100%;border:1.5px solid #e0e7ff;border-radius:14px;padding:11px 14px;background:#fff;outline:none;resize:none;line-height:1.5;margin-bottom:14px;display:block}
+textarea:focus{border-color:#3b6ef8}
+.tin{width:100%;border:1.5px solid #e0e7ff;border-radius:14px;padding:11px 14px;background:#fff;outline:none;margin-bottom:14px;display:block}
+.tin:focus{border-color:#3b6ef8}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.cscroll{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px;scrollbar-width:none}
+.cscroll::-webkit-scrollbar{display:none}
+.chip{background:#fff;border:1.5px solid #e0e7ff;border-radius:20px;padding:7px 14px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap;color:#0f1729}
+.chip.on{background:#e6edff;border-color:#3b6ef8;color:#3b6ef8}
+.res{background:#e6edff;border:2px solid rgba(59,110,248,0.2);border-radius:16px;padding:16px;margin-top:14px}
+.rlbl{font-size:11px;font-weight:800;color:#3b6ef8;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px}
+.rtxt{font-size:15px;line-height:1.8;white-space:pre-wrap}
+.err{color:#c83030;background:#fff2f2;border:1.5px solid #ffd0d0;border-radius:12px;padding:10px 14px;margin-top:10px;font-size:14px}
+.hero{background:linear-gradient(135deg,#3b6ef8,#6490fa);border-radius:22px;padding:20px;color:#fff;margin-bottom:20px;box-shadow:0 6px 24px rgba(59,110,248,0.25)}
+.app-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px}
+.tile{background:#fff;border:1.5px solid #e0e7ff;border-radius:18px;padding:16px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,0.04);font-family:inherit;width:100%}
+.tic{width:54px;height:54px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0}
+.lang-row{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.lbtn{flex:1;background:#3b6ef8;color:#fff;border:none;border-radius:12px;padding:12px 10px;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit}
+.sbtn{width:42px;height:42px;border-radius:50%;background:#e6edff;border:none;color:#3b6ef8;font-size:22px;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:999;display:none;align-items:flex-end}
+.overlay.on{display:flex}
+.sheet{background:#fff;border-radius:20px 20px 0 0;padding:20px 16px 40px;width:100%}
+.qopt{width:100%;background:#fff;border:1.5px solid #e0e7ff;border-radius:14px;padding:13px 16px;font-size:14px;font-weight:600;cursor:pointer;text-align:left;font-family:inherit;margin-bottom:10px;display:block}
+.qopt.right{background:#edfff5;border-color:#22c97a;color:#1a9e58}
+.qopt.wrong{background:#fff2f2;border-color:#ff5c5c;color:#c83030}
+.ngrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.note{border-radius:16px;padding:14px;cursor:pointer;position:relative;min-height:100px;border:1.5px solid rgba(0,0,0,0.06)}
+.slbl{font-size:11px;font-weight:800;color:#7380a0;text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px}
+.badge{background:#e6edff;border-radius:12px;padding:4px 12px;font-size:13px;font-weight:800;color:#3b6ef8}
+.bub{max-width:80%;border-radius:18px;padding:10px 14px;font-size:14px;line-height:1.65;white-space:pre-wrap;word-break:break-word}
+.bub.ai{background:#fff;border:1.5px solid #e0e7ff;border-bottom-left-radius:4px;align-self:flex-start}
+.bub.me{background:linear-gradient(135deg,#3b6ef8,#6490fa);color:#fff;border-bottom-right-radius:4px;align-self:flex-end}
+</style>
+</head>
+<body>
+<div id="p-home" class="page on" style="display:flex">
+  <div class="body">
+    <div class="hero">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px">
+        <div>
+          <div style="font-size:24px;font-weight:900" id="h-title">கல்வி AI 📚</div>
+          <div style="font-size:13px;opacity:.85;margin-top:3px" id="h-sub">உங்கள் கற்றல் உதவியாளர்</div>
+        </div>
+        <div style="background:rgba(0,0,0,0.18);border-radius:12px;padding:3px;display:flex;gap:2px">
+          <button id="btn-ta" onclick="setLang('ta')" style="border:none;border-radius:9px;padding:7px 12px;font-size:13px;font-weight:800;cursor:pointer;background:rgba(255,255,255,0.95);color:#3b6ef8;font-family:inherit">தமிழ்</button>
+          <button id="btn-en" onclick="setLang('en')" style="border:none;border-radius:9px;padding:7px 12px;font-size:13px;font-weight:800;cursor:pointer;background:transparent;color:rgba(255,255,255,0.85);font-family:inherit">English</button>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <span style="background:rgba(255,255,255,.18);border-radius:20px;padding:3px 11px;font-size:11px;font-weight:700">✅ Works Offline</span>
+        <span style="background:rgba(255,255,255,.18);border-radius:20px;padding:3px 11px;font-size:11px;font-weight:700">🔥 Tamil Ready</span>
+        <span style="background:rgba(255,255,255,.18);border-radius:20px;padding:3px 11px;font-size:11px;font-weight:700">📱 No Internet</span>
+      </div>
+    </div>
+    <div class="slbl" id="h-apps">பயன்பாடுகள்</div>
+    <div class="app-grid" id="app-grid"></div>
+  </div>
+  <div class="dock">
+    <button class="dk on" onclick="go('home')"><span class="dk-ic">🏠</span><span id="d0">முகப்பு</span></button>
+    <button class="dk" onclick="go('translate')"><span class="dk-ic">🌐</span><span id="d1">மொழி</span></button>
+    <button class="dk" onclick="go('quiz')"><span class="dk-ic">🎯</span><span id="d2">வினா</span></button>
+    <button class="dk" onclick="go('maths')"><span class="dk-ic">🔢</span><span id="d3">கணிதம்</span></button>
+    <button class="dk" onclick="go('notes')"><span class="dk-ic">📝</span><span id="d4">குறிப்பு</span></button>
+  </div>
+</div>
+<div id="p-translate" class="page">
+  <div class="hdr"><button class="back" onclick="go('home')">‹</button><span class="hdr-title">🌐 Translate</span></div>
+  <div class="body">
+    <div class="lang-row">
+      <button class="lbtn" id="from-btn" onclick="openPicker('from')">Tamil 🇮🇳</button>
+      <button class="sbtn" onclick="swapLangs()">⇄</button>
+      <button class="lbtn" id="to-btn" onclick="openPicker('to')">English 🇬🇧</button>
+    </div>
+    <textarea id="tr-in" rows="4" placeholder="Type here..."></textarea>
+    <button class="btn b-blue" onclick="doTranslate()">Translate ✨</button>
+    <div id="tr-res" style="display:none" class="res"><div class="rlbl" id="tr-lbl">Translation</div><div class="rtxt" id="tr-txt"></div></div>
+    <div id="tr-err" style="display:none" class="err"></div>
+    <div class="slbl" style="margin-top:18px">Quick Phrases</div>
+    <div class="chips" id="phrase-chips"></div>
+  </div>
+  <div class="dock">
+    <button class="dk" onclick="go('home')"><span class="dk-ic">🏠</span>Home</button>
+    <button class="dk on"><span class="dk-ic">🌐</span>Translate</button>
+    <button class="dk" onclick="go('quiz')"><span class="dk-ic">🎯</span>Quiz</button>
+    <button class="dk" onclick="go('maths')"><span class="dk-ic">🔢</span>Maths</button>
+    <button class="dk" onclick="go('notes')"><span class="dk-ic">📝</span>Notes</button>
+  </div>
+</div>
+<div id="p-chat" class="page">
+  <div class="hdr"><button class="back" onclick="go('home')">‹</button><span class="hdr-title">💬 Chat Tutor</span></div>
+  <div style="flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px;display:flex;flex-direction:column;gap:10px" id="chat-msgs">
+    <div style="background:linear-gradient(135deg,#3b6ef8,#6490fa);border-radius:18px;padding:16px;color:#fff;text-align:center">
+      <div style="font-size:20px;font-weight:900;margin-bottom:4px">Hello! 👋</div>
+      <div style="font-size:13px;opacity:.9">I'm your Kalvi tutor. Ask me anything!</div>
+    </div>
+  </div>
+  <div style="flex-shrink:0;display:flex;gap:10px;align-items:flex-end;padding:10px 14px 22px;background:#f0f4ff;border-top:1.5px solid #e0e7ff">
+    <textarea id="chat-in" rows="1" style="flex:1;border:1.5px solid #e0e7ff;border-radius:16px;padding:10px 14px;background:#fff;outline:none;resize:none;line-height:1.5;max-height:100px;margin-bottom:0" placeholder="Type your question..." oninput="growTA(this)" onkeydown="chatKey(event)"></textarea>
+    <button onclick="sendChat()" style="width:46px;height:46px;border-radius:50%;background:#3b6ef8;border:none;color:#fff;font-size:20px;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center">➤</button>
+  </div>
+</div>
+<div id="p-maths" class="page">
+  <div class="hdr"><button class="back" onclick="go('home')">‹</button><span class="hdr-title">🔢 Maths Helper</span></div>
+  <div class="body">
+    <textarea id="math-in" rows="3" placeholder="e.g. 25 * 14  or  15% of 200  or  sqrt(144)"></textarea>
+    <button class="btn b-green" onclick="doMaths()">Solve it 🧮</button>
+    <div id="math-res" style="display:none" class="res"><div class="rlbl">Solution</div><div class="rtxt" id="math-txt"></div></div>
+    <div id="math-err" style="display:none" class="err"></div>
+    <div class="slbl" style="margin-top:16px">Examples</div>
+    <div class="chips">
+      <button class="chip" onclick="setM('25 * 14')">25 × 14</button>
+      <button class="chip" onclick="setM('15% of 200')">15% of 200</button>
+      <button class="chip" onclick="setM('area of circle r=7')">Circle r=7</button>
+      <button class="chip" onclick="setM('sqrt(144)')">√144</button>
+      <button class="chip" onclick="setM('(3/4) + (1/2)')">¾ + ½</button>
+      <button class="chip" onclick="setM('perimeter square s=6')">Square s=6</button>
+    </div>
+  </div>
+  <div class="dock">
+    <button class="dk" onclick="go('home')"><span class="dk-ic">🏠</span>Home</button>
+    <button class="dk" onclick="go('translate')"><span class="dk-ic">🌐</span>Translate</button>
+    <button class="dk" onclick="go('quiz')"><span class="dk-ic">🎯</span>Quiz</button>
+    <button class="dk on"><span class="dk-ic">🔢</span>Maths</button>
+    <button class="dk" onclick="go('notes')"><span class="dk-ic">📝</span>Notes</button>
+  </div>
+</div>
+<div id="p-stories" class="page">
+  <div class="hdr"><button class="back" onclick="go('home')">‹</button><span class="hdr-title">📖 Stories</span></div>
+  <div class="body" id="stories-body"></div>
+</div>
+<div id="p-quiz" class="page">
+  <div class="hdr"><button class="back" onclick="go('home')">‹</button><span class="hdr-title">🎯 Quiz</span><div class="badge" id="qscore">✅0 ❌0</div></div>
+  <div class="body">
+    <div class="cscroll" id="qsubj-row"></div>
+    <div id="q-start" style="text-align:center;padding-top:20px">
+      <div style="font-size:64px;margin-bottom:16px">🎯</div>
+      <div style="font-size:18px;font-weight:800;margin-bottom:6px">Ready?</div>
+      <div style="font-size:13px;color:#7380a0;margin-bottom:20px" id="q-count"></div>
+      <button class="btn b-orange" onclick="startQuiz()">Start Quiz ▶</button>
+    </div>
+    <div id="q-body" style="display:none">
+      <div class="card" id="q-q"></div>
+      <div id="q-opts"></div>
+      <div id="q-fb" style="display:none;border-radius:14px;padding:14px;margin-bottom:14px"></div>
+      <button class="btn b-orange" id="q-next" style="display:none" onclick="nextQ()">Next ➜</button>
+    </div>
+    <div id="q-done" style="display:none;text-align:center;padding:30px 0">
+      <div style="font-size:64px;margin-bottom:16px">🏆</div>
+      <div style="font-size:22px;font-weight:900;margin-bottom:16px;white-space:pre-line" id="q-final"></div>
+      <button class="btn b-orange" onclick="startQuiz()">Play Again ↺</button>
+    </div>
+  </div>
+  <div class="dock">
+    <button class="dk" onclick="go('home')"><span class="dk-ic">🏠</span>Home</button>
+    <button class="dk" onclick="go('translate')"><span class="dk-ic">🌐</span>Translate</button>
+    <button class="dk on"><span class="dk-ic">🎯</span>Quiz</button>
+    <button class="dk" onclick="go('maths')"><span class="dk-ic">🔢</span>Maths</button>
+    <button class="dk" onclick="go('notes')"><span class="dk-ic">📝</span>Notes</button>
+  </div>
+</div>
+<div id="p-dictionary" class="page">
+  <div class="hdr"><button class="back" onclick="go('home')">‹</button><span class="hdr-title">📚 Dictionary</span></div>
+  <div class="body">
+    <input id="dict-in" type="text" placeholder="Search a word..." oninput="dictSearch()" class="tin">
+    <div id="dict-res"><div class="slbl">Try: curiosity, gravity, patience...</div></div>
+  </div>
+</div>
+<div id="p-games" class="page">
+  <div class="hdr"><button class="back" onclick="go('home')">‹</button><span class="hdr-title">🎮 Games</span></div>
+  <div class="body">
+    <div class="app-grid">
+      <button class="tile" onclick="go('spelling')"><div class="tic" style="background:#3b6ef8">✍️</div><b style="font-size:14px">Spelling Bee</b><span style="font-size:11px;color:#7380a0">Test spelling</span></button>
+      <button class="tile" onclick="go('riddles')"><div class="tic" style="background:#9b5de5">🧩</div><b style="font-size:14px">Riddles</b><span style="font-size:11px;color:#7380a0">Brain teasers</span></button>
+      <button class="tile" onclick="go('flashcards')"><div class="tic" style="background:#ff7c00">🃏</div><b style="font-size:14px">Flashcards</b><span style="font-size:11px;color:#7380a0">Quick facts</span></button>
+      <button class="tile" onclick="go('wordchain')"><div class="tic" style="background:#e91e8c">🔤</div><b style="font-size:14px">Word Chain</b><span style="font-size:11px;color:#7380a0">Vocabulary</span></button>
+    </div>
+  </div>
+</div>
+<div id="p-notes" class="page">
+  <div class="hdr"><button class="back" onclick="go('home')">‹</button><span class="hdr-title">📝 Notes</span>
+    <button onclick="newNote()" style="background:#3b6ef8;border:none;border-radius:12px;padding:7px 18px;color:#fff;font-weight:800;cursor:pointer;font-size:18px">+</button>
+  </div>
+  <div class="body"><div class="ngrid" id="ngrid"></div></div>
+  <div class="dock">
+    <button class="dk" onclick="go('home')"><span class="dk-ic">🏠</span>Home</button>
+    <button class="dk" onclick="go('translate')"><span class="dk-ic">🌐</span>Translate</button>
+    <button class="dk" onclick="go('quiz')"><span class="dk-ic">🎯</span>Quiz</button>
+    <button class="dk" onclick="go('maths')"><span class="dk-ic">🔢</span>Maths</button>
+    <button class="dk on"><span class="dk-ic">📝</span>Notes</button>
+  </div>
+</div>
+<div id="p-note-editor" class="page">
+  <div class="hdr">
+    <button class="back" onclick="go('notes')">‹</button>
+    <input id="note-title" type="text" placeholder="Note title..." style="flex:1;border:none;outline:none;font-size:18px;font-weight:800;background:transparent;padding:0;font-family:inherit">
+    <button onclick="saveNote()" style="background:#3b6ef8;border:none;border-radius:12px;padding:8px 18px;color:#fff;font-weight:800;cursor:pointer">Save</button>
+  </div>
+  <div class="body"><textarea id="note-body" rows="14" placeholder="Write your note here..." style="min-height:220px"></textarea></div>
+</div>
+<div id="p-tables" class="page">
+  <div class="hdr"><button class="back" onclick="go('home')">‹</button><span class="hdr-title">✖️ Times Tables</span><div class="badge" id="tt-score">0/0</div></div>
+  <div class="body">
+    <div class="slbl">Pick a table</div>
+    <div class="chips" id="tt-chips"></div>
+    <div id="tt-q" style="display:none">
+      <div class="card" style="text-align:center;padding:30px 20px">
+        <div style="font-size:40px;font-weight:900;margin-bottom:20px" id="tt-question"></div>
+        <input id="tt-ans" type="number" placeholder="?" class="tin" style="text-align:center;font-size:28px;font-weight:800;max-width:160px;margin:0 auto 16px;display:block" onkeydown="if(event.key==='Enter')checkTT()">
+        <button class="btn b-blue" onclick="checkTT()">Check ✓</button>
+      </div>
+      <div id="tt-fb" style="display:none;border-radius:14px;padding:16px;margin-bottom:14px;text-align:center"></div>
+    </div>
+  </div>
+</div>
+<div id="p-spelling" class="page">
+  <div class="hdr"><button class="back" onclick="go('games')">‹</button><span class="hdr-title">✍️ Spelling Bee</span><div class="badge" id="spell-score">0/0</div></div>
+  <div class="body" id="spell-body"><div style="text-align:center;padding-top:40px"><div style="font-size:64px;margin-bottom:20px">✍️</div><button class="btn b-blue" onclick="newSpell()">Start Spelling Bee</button></div></div>
+</div>
+<div id="p-riddles" class="page">
+  <div class="hdr"><button class="back" onclick="go('games')">‹</button><span class="hdr-title">🧩 Riddles</span></div>
+  <div class="body" id="riddle-body"><div style="text-align:center;padding-top:40px"><div style="font-size:64px;margin-bottom:20px">🧩</div><button class="btn b-purple" onclick="nextRiddle()">Get a Riddle</button></div></div>
+</div>
+<div id="p-flashcards" class="page">
+  <div class="hdr"><button class="back" onclick="go('games')">‹</button><span class="hdr-title">🃏 Flashcards</span><div class="badge" id="fc-pos">1/1</div></div>
+  <div class="body">
+    <div class="cscroll" id="fc-chips"></div>
+    <div id="fc-card" style="display:none">
+      <div onclick="flipCard()" style="background:#fff;border-radius:20px;padding:40px 20px;text-align:center;cursor:pointer;min-height:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:2px solid #e0e7ff;margin-bottom:16px">
+        <div style="font-size:11px;font-weight:800;color:#7380a0;text-transform:uppercase;margin-bottom:14px" id="fc-side">Question — tap to flip</div>
+        <div style="font-size:19px;font-weight:800;line-height:1.5" id="fc-text"></div>
+      </div>
+      <div style="display:flex;gap:10px">
+        <button class="btn b-blue" style="margin-bottom:0" onclick="prevCard()">← Prev</button>
+        <button class="btn b-green" style="margin-bottom:0" onclick="nextCard()">Next →</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="p-wordchain" class="page">
+  <div class="hdr"><button class="back" onclick="go('games')">‹</button><span class="hdr-title">🔤 Word Chain</span></div>
+  <div class="body" id="wc-body">
+    <p style="color:#7380a0;font-size:14px;margin-bottom:16px">Each word must start with the last letter of the previous word!</p>
+    <button class="btn b-red" onclick="startWC()">Start Game 🎮</button>
+  </div>
+</div>
+<div id="picker" class="overlay" onclick="closePicker()">
+  <div class="sheet" onclick="event.stopPropagation()">
+    <div style="font-size:17px;font-weight:800;margin-bottom:16px">Select Language</div>
+    <div class="chips" id="picker-chips"></div>
+  </div>
+</div>
+<script>
+let appLang='ta',fromI=0,toI=1,pickerSide='from';
+let qSubj='Science',qQs=[],qIdx=0,qScore={r:0,w:0};
+let riddleIdx=0,spellScore={r:0,t:0},spellWord=null;
+let fcTopic='🔬 Science',fcIdx=0,fcFlipped=false;
+let wc=[],notes=[],editN=null,ttTable=2,ttQ=null,ttScore={r:0,t:0};
+const APPS={ta:[['translate','🌐','#3b6ef8','மொழிபெயர்ப்பு','தமிழ் ↔ ஆங்கிலம்'],['chat','💬','#ff5c5c','Chat கற்றல்','கேள்விகள் கேளுங்கள்'],['maths','🔢','#22c97a','கணிதம்','கணக்கு தீர்க்க'],['stories','📖','#9b5de5','கதைகள்','படித்து கற்க'],['quiz','🎯','#ff7c00','வினாடி வினா','100+ கேள்விகள்'],['dictionary','📚','#795548','அகராதி','வார்த்தை அர்த்தம்'],['games','🎮','#e91e8c','விளையாட்டு','விளையாடி கற்க'],['notes','📝','#00bcd4','குறிப்புகள்','யோசனை சேமிக்க'],['tables','✖️','#ff5c5c','பெருக்கல்','அட்டவணை பயிற்சி']],en:[['translate','🌐','#3b6ef8','Translate','Tamil ↔ English'],['chat','💬','#ff5c5c','Chat Tutor','Ask questions'],['maths','🔢','#22c97a','Maths','Solve problems'],['stories','📖','#9b5de5','Stories','Read & learn'],['quiz','🎯','#ff7c00','Quiz','100+ questions'],['dictionary','📚','#795548','Dictionary','Word meanings'],['games','🎮','#e91e8c','Games','Learn & play'],['notes','📝','#00bcd4','Notes','Save ideas'],['tables','✖️','#ff5c5c','Times Tables','Practice maths']]};
+const UI={ta:{title:'கல்வி AI 📚',sub:'உங்கள் கற்றல் உதவியாளர்',apps:'பயன்பாடுகள்',dock:['முகப்பு','மொழி','வினா','கணிதம்','குறிப்பு']},en:{title:'Kalvi AI 📚',sub:'Your learning assistant',apps:'Apps',dock:['Home','Translate','Quiz','Maths','Notes']}};
+function buildGrid(){document.getElementById('app-grid').innerHTML=APPS[appLang].map(([id,ic,bg,name,sub])=>`<button class="tile" onclick="go('${id}')"><div class="tic" style="background:${bg}">${ic}</div><b style="font-size:14px">${name}</b><span style="font-size:11px;color:#7380a0">${sub}</span></button>`).join('');}
+function setLang(lang){appLang=lang;const L=UI[lang],isTA=lang==='ta';document.getElementById('h-title').textContent=L.title;document.getElementById('h-sub').textContent=L.sub;document.getElementById('h-apps').textContent=L.apps;['d0','d1','d2','d3','d4'].forEach((id,i)=>document.getElementById(id).textContent=L.dock[i]);const ta=document.getElementById('btn-ta'),en=document.getElementById('btn-en');ta.style.cssText=`border:none;border-radius:9px;padding:7px 12px;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit;background:${isTA?'rgba(255,255,255,0.95);color:#3b6ef8':'transparent;color:rgba(255,255,255,0.85)'}`;en.style.cssText=`border:none;border-radius:9px;padding:7px 12px;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit;background:${!isTA?'rgba(255,255,255,0.95);color:#3b6ef8':'transparent;color:rgba(255,255,255,0.85)'}`;buildGrid();}
+function go(id){document.querySelectorAll('.page').forEach(p=>{p.classList.remove('on');p.style.display='none';});const el=document.getElementById('p-'+id);if(el){el.classList.add('on');el.style.display='flex';}if(id==='home')buildGrid();if(id==='notes')renderNotes();if(id==='stories')renderStories();if(id==='quiz')initQuiz();if(id==='tables')initTT();if(id==='flashcards')initFC();}
+const LANGS=['Tamil 🇮🇳','English 🇬🇧','Hindi 🇮🇳','French 🇫🇷','Spanish 🇪🇸','German 🇩🇪'];
+const LN=['Tamil','English','Hindi','French','Spanish','German'];
+const TA_EN={'வணக்கம்':'Hello','நன்றி':'Thank you','ஆம்':'Yes','இல்லை':'No','தண்ணீர்':'Water','சோறு':'Rice','அம்மா':'Mother','அப்பா':'Father','பள்ளி':'School','புத்தகம்':'Book','மரம்':'Tree','பூ':'Flower','சூரியன்':'Sun','நிலா':'Moon','நட்சத்திரம்':'Star','வீடு':'House','கார்':'Car','பேருந்து':'Bus','ரயில்':'Train','விமானம்':'Aeroplane','நாய்':'Dog','பூனை':'Cat','யானை':'Elephant','சிங்கம்':'Lion','புலி':'Tiger','சிவப்பு':'Red','நீலம்':'Blue','பச்சை':'Green','மஞ்சள்':'Yellow','வெள்ளை':'White','கருப்பு':'Black','ஒன்று':'One','இரண்டு':'Two','மூன்று':'Three','நான்கு':'Four','ஐந்து':'Five','ஆறு':'Six','ஏழு':'Seven','எட்டு':'Eight','ஒன்பது':'Nine','பத்து':'Ten','உணவு':'Food','பழம்':'Fruit','காய்கறி':'Vegetable','மீன்':'Fish','கோழி':'Chicken','மழை':'Rain','காற்று':'Wind','நெருப்பு':'Fire','மண்':'Soil','கடல்':'Sea','மலை':'Mountain','வயல்':'Field','காடு':'Forest','தோட்டம்':'Garden','கை':'Hand','கால்':'Leg','தலை':'Head','கண்':'Eye','வாய்':'Mouth','காது':'Ear','மூக்கு':'Nose','நண்பன்':'Friend','ஆசிரியர்':'Teacher','மாணவன்':'Student','கேள்வி':'Question','விடை':'Answer','தேர்வு':'Exam','பாடம்':'Lesson','வகுப்பு':'Class','நேரம்':'Time','நாள்':'Day','இரவு':'Night','காலை':'Morning','மாலை':'Evening','திங்கள்':'Monday','செவ்வாய்':'Tuesday','புதன்':'Wednesday','வியாழன்':'Thursday','வெள்ளி':'Friday','சனி':'Saturday','ஞாயிறு':'Sunday','அன்பு':'Love','மகிழ்ச்சி':'Happiness','சோகம்':'Sadness','கோபம்':'Anger','தைரியம்':'Courage','பொறுமை':'Patience','உண்மை':'Truth','அமைதி':'Peace','கல்வி':'Education','அறிவு':'Knowledge','விஞ்ஞானம்':'Science','கணிதம்':'Mathematics','வரலாறு':'History'};
+const EN_TA=Object.fromEntries(Object.entries(TA_EN).map(([k,v])=>[v.toLowerCase(),k]));
+const PH_TA=['வணக்கம்','நன்றி','எனக்கு புரியவில்லை','உதவி தேவை','மீண்டும் சொல்லுங்கள்'];
+const PH_EN=['Hello','Thank you',"I don't understand",'I need help','Please repeat'];
+function initTranslate(){const pc=document.getElementById('phrase-chips');if(!pc)return;pc.innerHTML='';(fromI===0?PH_TA:PH_EN).forEach(p=>{const b=document.createElement('button');b.className='chip';b.textContent=p;b.onclick=()=>document.getElementById('tr-in').value=p;pc.appendChild(b);});}
+function openPicker(side){pickerSide=side;const div=document.getElementById('picker-chips');div.innerHTML='';LANGS.forEach((l,i)=>{const b=document.createElement('button');b.className='chip'+(i===(side==='from'?fromI:toI)?' on':'');b.textContent=l;b.onclick=()=>{if(side==='from')fromI=i;else toI=i;updLang();closePicker();initTranslate();H('tr-res');H('tr-err');};div.appendChild(b);});document.getElementById('picker').classList.add('on');}
+function closePicker(){document.getElementById('picker').classList.remove('on');}
+function updLang(){document.getElementById('from-btn').textContent=LANGS[fromI];document.getElementById('to-btn').textContent=LANGS[toI];}
+function swapLangs(){const t=fromI;fromI=toI;toI=t;updLang();initTranslate();document.getElementById('tr-in').value='';H('tr-res');H('tr-err');}
+function doTranslate(){const raw=document.getElementById('tr-in').value.trim();if(!raw){SE('tr-err','Please type something!');return;}H('tr-err');H('tr-res');const from=LN[fromI],to=LN[toI];let result='';if(from==='Tamil'&&to==='English'){result=raw.split(/s+/).map(w=>TA_EN[w.replace(/[.,!?]/g,'')]||w).join(' ');if(result===raw)result='Word not found. Try quick phrases below.';}else if(from==='English'&&to==='Tamil'){result=raw.toLowerCase().split(/s+/).map(w=>EN_TA[w.replace(/[.,!?]/g,'')]||w).join(' ');if(result===raw.toLowerCase())result='Word not found.';}else if(from===to){result=raw+' (same language)';}else{const D={hi:{hello:'नमस्ते','thank you':'धन्यवाद',yes:'हाँ',no:'नहीं',water:'पानी'},fr:{hello:'bonjour','thank you':'merci',yes:'oui',no:'non',water:'eau'},es:{hello:'hola','thank you':'gracias',yes:'sí',no:'no',water:'agua'},de:{hello:'hallo','thank you':'danke',yes:'ja',no:'nein',water:'wasser'}};const M={Hindi:'hi',French:'fr',Spanish:'es',German:'de'};const dict=from==='English'&&D[M[to]]?D[M[to]]:{};const w=raw.toLowerCase().replace(/[.,!?]/g,'');result=dict[w]||'Not in offline dictionary.';}document.getElementById('tr-lbl').textContent=to+' Translation';document.getElementById('tr-txt').textContent=result;S('tr-res');}
+const CR={greet:["Hello! 👋 I'm Kalvi, your learning assistant. What would you like to learn?","வணக்கம்! 👋 நான் கல்வி. என்ன கற்க விரும்புகிறீர்கள்?"],science:["🔬 Photosynthesis: plants use sunlight + water + CO₂ to make food and release oxygen!","🌍 Earth has 4 layers: crust, mantle, outer core and inner core.","🧪 Matter exists in 3 states: solid, liquid and gas!"],maths:["🔢 Area of rectangle = length × width. Area of circle = π × r²","📐 Pythagorean theorem: a² + b² = c² for right-angled triangles!","➕ 15% of 200 = (15÷100) × 200 = 30"],history:["📜 India gained independence on 15th August 1947!","🏛️ The Taj Mahal took 22 years to build by Emperor Shah Jahan."],tamil:["தமிழ் மொழி 3000+ வருடம் பழமையானது! Tamil is over 3000 years old! 🙏","🎭 Tamil Nadu is famous for Bharatanatyam dance and Carnatic music."],default:["Great question! 🤔 Try the Quiz or Dictionary apps for more answers.","I'm offline so my answers are limited. Try Flashcards for quick facts! 📚","Learning is a journey! 🚀 Try Stories or Flashcards to explore topics."]};
+function getChatReply(m){const s=m.toLowerCase();if(s.match(/hello|hi|hey|vanakkam/))return pick(CR.greet);if(s.match(/science|plant|biology|physics|atom|cell/))return pick(CR.science);if(s.match(/math|number|equation|area|triangle/))return pick(CR.maths);if(s.match(/history|india|independence|gandhi/))return pick(CR.history);if(s.match(/tamil|pongal|bharatanatyam/))return pick(CR.tamil);return pick(CR.default);}
+function pick(a){return a[Math.floor(Math.random()*a.length)];}
+function growTA(el){el.style.height='44px';el.style.height=Math.min(el.scrollHeight,100)+'px';}
+function chatKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendChat();}}
+function addBub(text,role){const row=document.createElement('div');row.style.cssText='display:flex;justify-content:'+(role==='me'?'flex-end':'flex-start');const b=document.createElement('div');b.className='bub '+role;if(role==='ai'){const l=document.createElement('div');l.style.cssText='font-size:11px;font-weight:800;color:#3b6ef8;margin-bottom:4px';l.textContent='🤖 Kalvi';b.appendChild(l);}const t=document.createElement('span');t.textContent=text;b.appendChild(t);row.appendChild(b);document.getElementById('chat-msgs').appendChild(row);row.scrollIntoView({behavior:'smooth',block:'end'});}
+function sendChat(){const ta=document.getElementById('chat-in');const text=ta.value.trim();if(!text)return;ta.value='';ta.style.height='44px';addBub(text,'me');setTimeout(()=>addBub(getChatReply(text),'ai'),400);}
+function setM(v){document.getElementById('math-in').value=v;}
+function doMaths(){const raw=document.getElementById('math-in').value.trim();if(!raw){SE('math-err','Please type a problem!');return;}H('math-err');H('math-res');try{const s=raw.toLowerCase();let steps='';const pct=s.match(/(d+.?d*)s*%s*ofs*(d+.?d*)/);if(pct){const p=parseFloat(pct[1]),n=parseFloat(pct[2]),r=(p/100)*n;steps=`${p}% of ${n}
+= ${r}`;}else if(s.includes('area of circle')){const rm=s.match(/r[=s]*(d+.?d*)/);if(rm){const r=parseFloat(rm[1]);steps=`Area = π × ${r}² ≈ ${(Math.PI*r*r).toFixed(2)} cm²`;}}else if(s.match(/perimeter.*square/)){const nm=s.match(/s[=s]*(d+.?d*)/)||s.match(/(d+)/);if(nm){const n=parseFloat(nm[1]);steps=`Perimeter = 4 × ${n} = ${4*n} cm`;}}else if(s.includes('sqrt')){const nm=s.match(/(d+.?d*)/);if(nm){const n=parseFloat(nm[1]),r=Math.sqrt(n);steps=`√${n} = ${Number.isInteger(r)?r:r.toFixed(4)}`;}}else{const clean=raw.replace(/[×x]/g,'*').replace(/÷/g,'/').replace(/^/g,'**').replace(/[^0-9+-*/().s]/g,'');const val=Function('"use strict";return ('+clean+')')();if(!isNaN(val)&&isFinite(val))steps=raw+' = '+val;}if(!steps)throw new Error();document.getElementById('math-txt').textContent=steps;S('math-res');}catch(e){SE('math-err','Try: 25*14 · 15% of 200 · sqrt(144) · area of circle r=5');}}
+const STORIES=[{title:'🧠 The Clever Student',text:'Ravi found maths very hard. While his friends played, he practiced every day under a tree.
+
+One afternoon his teacher gave the class a difficult problem. Everyone was stuck — except Ravi!
+
+"I never gave up," he said. "Every mistake taught me something new."
+
+📖 Lesson: Hard work and patience always pay off.'},{title:'🌧️ How Rain is Formed',text:'The sun warms oceans and rivers. Water rises as vapour — evaporation.
+
+Up in the cold sky, vapour cools into droplets, forming clouds — condensation.
+
+Heavy droplets fall as rain — precipitation.
+
+The water cycle has been going for millions of years!
+
+📖 Lesson: Water is precious and constantly recycled.'},{title:'🦁 The Lion and the Mouse',text:'A lion caught a tiny mouse. "I shall eat you!"
+
+"Spare me and I will help you someday," squeaked the mouse.
+
+The lion laughed but let it go.
+
+Weeks later, the lion was trapped in a net. The tiny mouse chewed through the ropes and set him free!
+
+📖 Lesson: Never look down on anyone.'},{title:'🚀 Journey to the Stars',text:'Priya gazed at stars every night from her Tamil Nadu village.
+
+"I want to build those satellites," she told her grandmother.
+
+"Then study hard," said her grandmother. "Someone has to build the rocket."
+
+Years later, Priya stood in the ISRO control room watching her satellite launch.
+
+📖 Lesson: Big dreams start with small steps.'},{title:'🌱 The Seed's Journey',text:'A tiny seed waited in dark soil. Cold, cramped, wondering if anything would change.
+
+Then rain came. Warmth reached the soil. A root pushed down, a shoot pushed up.
+
+Days later it broke through and saw sunlight for the first time. It grew leaves, flowers and fruit.
+
+📖 Lesson: Growth happens when nobody can see it. Keep going.'},{title:'🇮🇳 Brave Rani Lakshmi Bai',text:'Queen Lakshmi Bai of Jhansi was wise, brave and loved by her people.
+
+When the British tried to take her kingdom, she refused. "I will not give up my Jhansi!"
+
+She fought fearlessly, inspiring thousands. Her courage is still celebrated today.
+
+📖 Lesson: Stand up for what is right, even when it is hard.'}];
+function renderStories(){const b=document.getElementById('stories-body');b.innerHTML='';STORIES.forEach((s,i)=>{const d=document.createElement('div');d.className='card';d.style.cursor='pointer';d.style.marginBottom='14px';d.innerHTML=`<div style="font-size:16px;font-weight:800;margin-bottom:6px">${s.title}</div><div style="font-size:13px;color:#7380a0">${s.text.slice(0,80)}...</div>`;d.onclick=()=>openStory(i);b.appendChild(d);});}
+function openStory(i){const s=STORIES[i];document.getElementById('stories-body').innerHTML=`<button onclick="renderStories()" style="background:#e6edff;border:none;border-radius:12px;padding:8px 16px;color:#3b6ef8;font-weight:700;cursor:pointer;margin-bottom:16px;font-family:inherit;display:block">← All Stories</button><div class="card"><div style="font-size:18px;font-weight:900;margin-bottom:16px">${s.title}</div><div style="font-size:16px;line-height:1.9;white-space:pre-wrap">${s.text}</div></div>`;}
+const QD={'Science':[{q:'What gas do plants produce during photosynthesis?',o:['A) Carbon Dioxide','B) Nitrogen','C) Oxygen','D) Hydrogen'],a:'C',e:'Plants produce Oxygen during photosynthesis.'},{q:'Which planet is closest to the Sun?',o:['A) Earth','B) Venus','C) Mars','D) Mercury'],a:'D',e:'Mercury is closest to the Sun.'},{q:'How many bones in an adult human body?',o:['A) 106','B) 206','C) 306','D) 406'],a:'B',e:'206 bones.'},{q:'Powerhouse of the cell?',o:['A) Nucleus','B) Ribosome','C) Mitochondria','D) Vacuole'],a:'C',e:'Mitochondria produces energy.'},{q:'What force keeps us on the ground?',o:['A) Magnetism','B) Friction','C) Gravity','D) Tension'],a:'C',e:'Gravity pulls us to Earth.'},{q:"Water's chemical formula?",o:['A) H3O','B) H2O2','C) HO2','D) H2O'],a:'D',e:'H₂O — 2 hydrogen, 1 oxygen.'},{q:'Largest organ in the body?',o:['A) Liver','B) Brain','C) Skin','D) Intestine'],a:'C',e:'Skin is the largest organ.'},{q:'What do plants need to make food?',o:['A) Moonlight+salt+O₂','B) Sunlight+water+CO₂','C) Darkness+water+CO₂','D) Sunlight+salt+N₂'],a:'B',e:'Sunlight, water and CO₂.'},{q:'Red Planet?',o:['A) Jupiter','B) Saturn','C) Venus','D) Mars'],a:'D',e:'Mars looks red due to iron oxide.'},{q:'Speed of light?',o:['A) 3×10⁶ m/s','B) 3×10⁴ m/s','C) 3×10⁸ m/s','D) 3×10¹⁰ m/s'],a:'C',e:'300,000,000 metres per second.'}],'Maths':[{q:'7 × 8?',o:['A) 54','B) 56','C) 58','D) 48'],a:'B',e:'56'},{q:'√144?',o:['A) 11','B) 13','C) 12','D) 14'],a:'C',e:'12 × 12 = 144'},{q:'15% of 200?',o:['A) 25','B) 35','C) 30','D) 20'],a:'C',e:'30'},{q:'Area of 6×4 rectangle?',o:['A) 20','B) 22','C) 18','D) 24'],a:'D',e:'24 cm²'},{q:'2³?',o:['A) 6','B) 9','C) 8','D) 16'],a:'C',e:'8'},{q:'Angles in a triangle?',o:['A) 90°','B) 270°','C) 360°','D) 180°'],a:'D',e:'180°'},{q:'1/4 as decimal?',o:['A) 0.14','B) 0.4','C) 0.5','D) 0.25'],a:'D',e:'0.25'},{q:'Perimeter square side 5cm?',o:['A) 10','B) 25','C) 15','D) 20'],a:'D',e:'20 cm'},{q:'30% of 150?',o:['A) 40','B) 50','C) 35','D) 45'],a:'D',e:'45'},{q:'π approximately?',o:['A) 3.41','B) 2.14','C) 3.14','D) 4.13'],a:'C',e:'3.14159...'}],'History':[{q:'First President of India?',o:['A) Nehru','B) Patel','C) Rajendra Prasad','D) Ambedkar'],a:'C',e:'Dr. Rajendra Prasad (1950–1962).'},{q:'India independence year?',o:['A) 1945','B) 1950','C) 1948','D) 1947'],a:'D',e:'15 August 1947.'},{q:'Who built Taj Mahal?',o:['A) Akbar','B) Humayun','C) Shah Jahan','D) Aurangzeb'],a:'C',e:'Shah Jahan, for Mumtaz Mahal.'},{q:'Who discovered gravity?',o:['A) Einstein','B) Galileo','C) Darwin','D) Newton'],a:'D',e:'Isaac Newton.'},{q:'WW2 end year?',o:['A) 1943','B) 1944','C) 1946','D) 1945'],a:'D',e:'1945.'},{q:'Led Indian independence?',o:['A) Bose','B) Bhagat Singh','C) Gandhi','D) Nehru'],a:'C',e:'Mahatma Gandhi.'},{q:'Who built pyramids?',o:['A) Romans','B) Greeks','C) Egyptians','D) Mesopotamians'],a:'C',e:'Ancient Egyptians.'},{q:'Empire before Indian independence?',o:['A) French','B) Portuguese','C) Dutch','D) British'],a:'D',e:'British Empire.'}],'Tamil':[{q:'Tamil for school?',o:['A) வீடு','B) கார்','C) பள்ளி','D) புத்தகம்'],a:'C',e:'பள்ளி (Palli)'},{q:'வணக்கம் means?',o:['A) Goodbye','B) Thanks','C) Please','D) Hello'],a:'D',e:'Hello/Greetings'},{q:'What is Pongal?',o:['A) Language','B) Dance','C) River','D) Harvest festival'],a:'D',e:'Tamil harvest festival in January.'},{q:'Classical dance of Tamil Nadu?',o:['A) Kathak','B) Odissi','C) Bharatanatyam','D) Kuchipudi'],a:'C',e:'Bharatanatyam.'},{q:'Tamil for sun?',o:['A) நிலா','B) மழை','C) நட்சத்திரம்','D) சூரியன்'],a:'D',e:'சூரியன்'},{q:'Age of Tamil language?',o:['A) 500','B) 1000','C) 2000','D) 3000+'],a:'D',e:'Over 3000 years old!'}],'GK':[{q:'Capital of India?',o:['A) Mumbai','B) Chennai','C) Kolkata','D) New Delhi'],a:'D',e:'New Delhi.'},{q:'How many continents?',o:['A) 5','B) 6','C) 7','D) 8'],a:'C',e:'7 continents.'},{q:'Largest ocean?',o:['A) Atlantic','B) Indian','C) Arctic','D) Pacific'],a:'D',e:'Pacific Ocean.'},{q:'Tallest mountain?',o:['A) K2','B) Kangchenjunga','C) Makalu','D) Everest'],a:'D',e:'Mt. Everest 8,848m.'},{q:'National animal of India?',o:['A) Lion','B) Elephant','C) Peacock','D) Bengal Tiger'],a:'D',e:'Bengal Tiger.'},{q:'National bird of India?',o:['A) Eagle','B) Parrot','C) Crane','D) Peacock'],a:'D',e:'Peacock.'},{q:'Largest planet?',o:['A) Saturn','B) Uranus','C) Neptune','D) Jupiter'],a:'D',e:'Jupiter.'},{q:'States in India?',o:['A) 25','B) 29','C) 30','D) 28'],a:'D',e:'28 states + 8 Union Territories.'}]};
+function initQuiz(){const row=document.getElementById('qsubj-row');row.innerHTML='';Object.keys(QD).forEach((s,i)=>{const b=document.createElement('button');b.className='chip'+(i===0?' on':'');b.textContent=s;b.onclick=()=>{document.querySelectorAll('#qsubj-row .chip').forEach(c=>c.classList.remove('on'));b.classList.add('on');qSubj=s;resetQuiz();};row.appendChild(b);});resetQuiz();}
+function resetQuiz(){qIdx=0;qScore={r:0,w:0};document.getElementById('qscore').textContent='✅0 ❌0';qQs=[...QD[qSubj]].sort(()=>Math.random()-.5);document.getElementById('q-count').textContent=qQs.length+' questions';S('q-start');H('q-body');H('q-done');}
+function startQuiz(){H('q-start');H('q-done');S('q-body');showQ();}
+function showQ(){if(qIdx>=qQs.length){endQuiz();return;}const q=qQs[qIdx];document.getElementById('q-q').innerHTML=`<div style="font-size:11px;font-weight:800;color:#ff7c00;margin-bottom:8px">❓ ${qIdx+1}/${qQs.length}</div><div style="font-size:16px;font-weight:700;line-height:1.5">${q.q}</div>`;const opts=document.getElementById('q-opts');opts.innerHTML='';q.o.forEach(o=>{const b=document.createElement('button');b.className='qopt';b.textContent=o;b.onclick=()=>pickA(b,o,q);opts.appendChild(b);});H('q-fb');document.getElementById('q-next').style.display='none';}
+function pickA(btn,opt,q){document.querySelectorAll('.qopt').forEach(b=>b.disabled=true);const ok=opt.charAt(0)===q.a;if(ok){qScore.r++;btn.classList.add('right');}else{qScore.w++;btn.classList.add('wrong');document.querySelectorAll('.qopt').forEach(b=>{if(b.textContent.charAt(0)===q.a)b.classList.add('right');});}document.getElementById('qscore').textContent='✅'+qScore.r+' ❌'+qScore.w;const fb=document.getElementById('q-fb');fb.style.cssText=`display:block;border-radius:14px;padding:14px;margin-bottom:14px;background:${ok?'#edfff5':'#fff2f2'};border:1.5px solid ${ok?'#22c97a':'#ff5c5c'}`;fb.innerHTML=`<div style="font-weight:800;color:${ok?'#1a9e58':'#c83030'}">${ok?'✅ Correct!':'❌ Wrong!'}</div><div style="font-size:13px;margin-top:4px;color:#444">${q.e}</div>`;document.getElementById('q-next').style.display='block';qIdx++;}
+function nextQ(){H('q-fb');document.getElementById('q-next').style.display='none';showQ();}
+function endQuiz(){H('q-body');S('q-done');const pct=Math.round((qScore.r/qQs.length)*100);document.getElementById('q-final').textContent=`${qScore.r}/${qQs.length} — ${pct}%
+${pct>=80?'Amazing! 🌟':pct>=60?'Good job! 👍':pct>=40?'Keep practising! 💪':"Don't give up! 📚"}`;}
+const DW={curiosity:{d:'A strong desire to know or learn.',e:'Her curiosity led her to become a doctor.',ta:'ஆர்வம்'},photosynthesis:{d:'Plants use sunlight to make food from water and CO₂.',e:'Photosynthesis happens in leaves.',ta:'ஒளிச்சேர்க்கை'},democracy:{d:'Government where people vote for leaders.',e:'India is the largest democracy.',ta:'ஜனநாயகம்'},gravity:{d:'Force pulling objects toward Earth.',e:'Gravity makes apples fall.',ta:'புவியீர்ப்பு'},evaporation:{d:'Liquid turning to vapour when heated.',e:'Evaporation forms clouds.',ta:'ஆவியாதல்'},independence:{d:'Being free from outside control.',e:'India gained independence in 1947.',ta:'சுதந்திரம்'},patience:{d:'Waiting calmly without getting upset.',e:'Learning requires patience.',ta:'பொறுமை'},courage:{d:'Ability to do something difficult or scary.',e:'It takes courage to speak in public.',ta:'தைரியம்'},atmosphere:{d:'Layer of gases surrounding Earth.',e:'The atmosphere protects us.',ta:'வளிமண்டலம்'},perseverance:{d:'Continuing to try when things are hard.',e:'Perseverance helped her pass.',ta:'விடாமுயற்சி'},symmetry:{d:'Two halves that are mirror images.',e:"A butterfly's wings show symmetry.",ta:'சமச்சீர்'},friction:{d:'Resistance when surfaces rub together.',e:'Friction stops you slipping.',ta:'உராய்வு'},chlorophyll:{d:'Green pigment in plants for photosynthesis.',e:'Chlorophyll gives plants colour.',ta:'பச்சையம்'},revolution:{d:'A complete change or uprising.',e:'The internet was a revolution.',ta:'புரட்சி'},accomplish:{d:'To successfully complete something.',e:'She accomplished her goal.',ta:'சாதிக்க'}};
+function dictSearch(){const q=document.getElementById('dict-in').value.trim().toLowerCase();const res=document.getElementById('dict-res');if(!q){res.innerHTML='<div class="slbl">Try: curiosity, gravity, patience...</div>';return;}const matches=Object.keys(DW).filter(w=>w.includes(q)).slice(0,5);if(matches.length){res.innerHTML=matches.map(w=>{const d=DW[w];return`<div class="card" style="margin-bottom:12px"><div style="font-size:22px;font-weight:900;margin-bottom:4px">${w}</div><div style="font-size:14px;color:#444;line-height:1.6;margin-bottom:10px">${d.d}</div><div style="background:#f3e5f5;border-radius:10px;padding:10px;margin-bottom:8px;font-size:13px;font-style:italic">"${d.e}"</div><div style="background:#e8f5e9;border-radius:10px;padding:8px 10px;font-size:13px">🇮🇳 ${d.ta}</div></div>`;}).join('');}else{res.innerHTML=`<div style="color:#7380a0;padding:20px;text-align:center">No results for "${q}". Try: curiosity, gravity, courage...</div>`;}}
+function initTT(){const chips=document.getElementById('tt-chips');chips.innerHTML='';for(let i=2;i<=12;i++){const b=document.createElement('button');b.className='chip'+(i===ttTable?' on':'');b.textContent=i+'×';b.onclick=()=>{document.querySelectorAll('#tt-chips .chip').forEach(c=>c.classList.remove('on'));b.classList.add('on');ttTable=i;ttScore={r:0,t:0};document.getElementById('tt-score').textContent='0/0';newTTQ();};chips.appendChild(b);}newTTQ();}
+function newTTQ(){const n=Math.floor(Math.random()*12)+1;ttQ={n,a:ttTable*n};document.getElementById('tt-question').textContent=`${ttTable} × ${n} = ?`;const inp=document.getElementById('tt-ans');if(inp){inp.value='';setTimeout(()=>inp.focus(),100);}H('tt-fb');S('tt-q');}
+function checkTT(){const val=parseInt(document.getElementById('tt-ans')?.value);if(isNaN(val))return;const ok=val===ttQ.a;ttScore.t++;if(ok)ttScore.r++;document.getElementById('tt-score').textContent=ttScore.r+'/'+ttScore.t;const fb=document.getElementById('tt-fb');fb.style.cssText=`display:block;border-radius:14px;padding:16px;margin-bottom:14px;background:${ok?'#edfff5':'#fff2f2'};border:1.5px solid ${ok?'#22c97a':'#ff5c5c'};text-align:center`;fb.innerHTML=`<div style="font-size:22px;font-weight:900;color:${ok?'#1a9e58':'#c83030'}">${ok?'✅ Correct!':'❌ '+ttTable+' × '+ttQ.n+' = '+ttQ.a}</div>`;setTimeout(newTTQ,ok?700:1800);}
+const SW=[{w:'necessary',d:'Something needed.',e:'It is necessary to study.'},{w:'beautiful',d:'Pleasing to look at.',e:'The sunset was beautiful.'},{w:'knowledge',d:'Understanding from learning.',e:'Reading builds knowledge.'},{w:'environment',d:'The natural world around us.',e:'Protect our environment.'},{w:'temperature',d:'How hot or cold.',e:'Temperature is 35 degrees.'},{w:'government',d:'Group that rules a country.',e:'Government builds schools.'},{w:'independent',d:'Free from control.',e:'India became independent in 1947.'},{w:'experiment',d:'A test to discover something.',e:'The experiment showed plant growth.'},{w:'mathematics',d:'Study of numbers.',e:'Maths is my favourite subject.'},{w:'celebration',d:'A special happy event.',e:'Pongal is a celebration.'},{w:'responsible',d:'Trusted to do right.',e:'A responsible student finishes work.'},{w:'achievement',d:'Something completed successfully.',e:'Passing was an achievement.'},{w:'geography',d:"Study of Earth's lands.",e:'We study rivers in geography.'},{w:'accomplish',d:'To complete successfully.',e:'She accomplished her goal.'},{w:'comprehend',d:'To fully understand.',e:"I couldn't comprehend the question."}];
+function newSpell(){const w=SW[spellScore.t%SW.length];spellWord=w;document.getElementById('spell-body').innerHTML=`<div class="card"><div style="font-size:12px;font-weight:800;color:#3b6ef8;margin-bottom:8px">📖 Definition</div><div style="font-size:15px;line-height:1.6;margin-bottom:8px">${w.d}</div><div style="font-size:13px;color:#7380a0;font-style:italic">"${w.e}"</div></div><div style="display:flex;gap:10px;margin-bottom:10px"><input id="spell-in" type="text" placeholder="Spell the word..." onkeydown="if(event.key==='Enter')checkSpell()" class="tin" style="flex:1;margin-bottom:0"><button onclick="checkSpell()" style="background:#3b6ef8;border:none;border-radius:12px;padding:0 18px;color:#fff;font-weight:700;cursor:pointer;font-family:inherit">✓</button></div><div id="spell-fb"></div>`;setTimeout(()=>document.getElementById('spell-in')?.focus(),100);}
+function checkSpell(){const v=document.getElementById('spell-in')?.value.trim().toLowerCase();if(!v)return;const ok=v===spellWord.w;spellScore.t++;if(ok)spellScore.r++;document.getElementById('spell-score').textContent=spellScore.r+'/'+spellScore.t;const fb=document.getElementById('spell-fb');fb.style.cssText=`background:${ok?'#edfff5':'#fff2f2'};border:1.5px solid ${ok?'#22c97a':'#ff5c5c'};border-radius:14px;padding:14px;margin-bottom:14px`;fb.innerHTML=`<div style="font-weight:800;font-size:16px;color:${ok?'#1a9e58':'#c83030'}">${ok?'✅ Correct!':'❌ The word is: <strong>'+spellWord.w+'</strong>'}</div>`;setTimeout(newSpell,ok?800:2200);}
+const RD=[{r:'I have hands but cannot clap. What am I?',h:'You look at me to know the time.',a:'A clock'},{r:'The more you take, the more you leave behind.',h:'Think about walking.',a:'Footsteps'},{r:'I speak without a mouth, hear without ears.',h:'You find me in caves.',a:'An echo'},{r:'Cities but no houses, forests but no trees?',h:'You use me to find your way.',a:'A map'},{r:'Tall when young, short when old.',h:'I help you see in the dark.',a:'A candle'},{r:'Run but never walk, mouth but never talk.',h:'I flow from mountains to the sea.',a:'A river'},{r:'Gets wetter the more it dries?',h:'You use me after a shower.',a:'A towel'},{r:'Begins with T, ends with T, T inside.',h:'You drink from me.',a:'A teapot'},{r:'Keys but no locks, space but no room.',h:'You type on me.',a:'A keyboard'},{r:'More you have, less you see.',h:'I come when lights go out.',a:'Darkness'}];
+function nextRiddle(){const r=RD[riddleIdx%RD.length];const idx=riddleIdx;riddleIdx++;document.getElementById('riddle-body').innerHTML=`<div class="card"><div style="font-size:12px;font-weight:800;color:#9b5de5;margin-bottom:8px">🧩 Riddle</div><div style="font-size:18px;font-weight:700;line-height:1.6">${r.r}</div></div><button class="btn b-purple" id="hint-btn" onclick="showHint(${idx})">Show Hint 💭</button>`;}
+function showHint(i){const r=RD[i%RD.length];document.getElementById('hint-btn').remove();document.getElementById('riddle-body').innerHTML+=`<div style="background:#fff8f0;border:1.5px solid #ffd8a8;border-radius:14px;padding:14px;margin-bottom:12px"><b style="color:#ff7c00">💭 Hint:</b> ${r.h}</div><div style="background:#edfff5;border:1.5px solid #22c97a;border-radius:14px;padding:14px;margin-bottom:14px"><b style="color:#1a9e58">✅ Answer:</b> <span style="font-size:17px;font-weight:700"> ${r.a}</span></div><button class="btn b-purple" onclick="nextRiddle()">Next Riddle ➜</button>`;}
+const FC={'🔬 Science':[{q:'What is photosynthesis?',a:'Plants use sunlight, water and CO₂ to make food and release oxygen.'},{q:'3 states of matter?',a:'Solid, Liquid and Gas.'},{q:'What is gravity?',a:'Force pulling objects toward Earth.'},{q:'Water cycle?',a:'Evaporation → Condensation → Precipitation → Collection.'},{q:'What is an ecosystem?',a:'Living things interacting with their environment.'}],'🔢 Maths':[{q:'Area of circle?',a:'π × r²'},{q:'Pythagorean theorem?',a:'a² + b² = c²'},{q:'Prime number?',a:'Divisible only by 1 and itself. e.g. 2,3,5,7'},{q:'Speed formula?',a:'Speed = Distance ÷ Time'},{q:'Perimeter of rectangle?',a:'2 × (length + width)'}],'🌍 GK':[{q:'Capital of France?',a:'Paris'},{q:"India's national anthem writer?",a:'Rabindranath Tagore'},{q:'What is ISRO?',a:'Indian Space Research Organisation'},{q:'How many planets?',a:'8: Mercury Venus Earth Mars Jupiter Saturn Uranus Neptune'},{q:'Largest country?',a:'Russia'}],'📜 History':[{q:'First PM of India?',a:'Jawaharlal Nehru (1947–1964)'},{q:'Indian Constitution adopted?',a:'26 January 1950 — Republic Day'},{q:'What was the Silk Road?',a:'Ancient trade route: Asia to Europe and Africa'},{q:'Who was Mahatma Gandhi?',a:"Leader of India's non-violent independence movement"},{q:'Taj Mahal built when?',a:'1631–1653 by Shah Jahan'}]};
+function initFC(){const chips=document.getElementById('fc-chips');chips.innerHTML='';Object.keys(FC).forEach((t,i)=>{const b=document.createElement('button');b.className='chip'+(i===0?' on':'');b.textContent=t;b.onclick=()=>{document.querySelectorAll('#fc-chips .chip').forEach(c=>c.classList.remove('on'));b.classList.add('on');fcTopic=t;fcIdx=0;fcFlipped=false;renderFC();};chips.appendChild(b);});S('fc-card');renderFC();}
+function renderFC(){const cards=FC[fcTopic];const c=cards[fcIdx];fcFlipped=false;document.getElementById('fc-pos').textContent=(fcIdx+1)+'/'+cards.length;document.getElementById('fc-side').textContent='Question — tap to flip';document.getElementById('fc-text').textContent=c.q;}
+function flipCard(){const c=FC[fcTopic][fcIdx];fcFlipped=!fcFlipped;document.getElementById('fc-side').textContent=fcFlipped?'Answer — tap to flip':'Question — tap to flip';document.getElementById('fc-text').textContent=fcFlipped?c.a:c.q;}
+function nextCard(){fcIdx=(fcIdx+1)%FC[fcTopic].length;renderFC();}
+function prevCard(){fcIdx=(fcIdx-1+FC[fcTopic].length)%FC[fcTopic].length;renderFC();}
+const WC_STARTS=['apple','elephant','tree','orange','eagle','rain','nose','ear','rabbit','tiger'];
+function startWC(){wc=[WC_STARTS[Math.floor(Math.random()*WC_STARTS.length)]];renderWC();}
+function renderWC(){const last=wc[wc.length-1];document.getElementById('wc-body').innerHTML=`<p style="color:#7380a0;font-size:14px;margin-bottom:14px">Next word must start with <b style="color:#e91e8c">" ${last.slice(-1).toUpperCase()}"</b></p><div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px">${wc.map((w,i)=>`<span style="background:${i===wc.length-1?'#fce4ec':'#f0f4ff'};border:1.5px solid ${i===wc.length-1?'#e91e8c':'#e0e7ff'};border-radius:20px;padding:6px 14px;font-size:14px;font-weight:700;color:${i===wc.length-1?'#e91e8c':'#7380a0'}">${w}</span>`).join('')}</div><div id="wc-msg" style="margin-bottom:10px"></div><div style="display:flex;gap:10px;margin-bottom:12px"><input id="wc-in" type="text" placeholder="Word starting with ${last.slice(-1).toUpperCase()}..." onkeydown="if(event.key==='Enter')addWC()" class="tin" style="flex:1;margin-bottom:0"><button onclick="addWC()" style="background:#e91e8c;border:none;border-radius:12px;padding:0 18px;color:#fff;font-weight:700;cursor:pointer;font-family:inherit">Add</button></div><p style="color:#7380a0;font-size:13px;margin-bottom:8px">🔗 Chain: ${wc.length} words</p><button onclick="startWC()" style="background:transparent;border:1.5px solid #e0e7ff;border-radius:12px;padding:8px 16px;color:#7380a0;font-weight:700;cursor:pointer;font-family:inherit">↺ New Game</button>`;}
+function addWC(){const inp=document.getElementById('wc-in');if(!inp)return;const v=inp.value.trim().toLowerCase();if(!v)return;const last=wc[wc.length-1];const msg=document.getElementById('wc-msg');if(wc.includes(v)){msg.innerHTML='<div class="err" style="margin-top:0">❌ Already used!</div>';return;}if(v[0]!==last.slice(-1)){msg.innerHTML=`<div class="err" style="margin-top:0">❌ Must start with "${last.slice(-1).toUpperCase()}"</div>`;return;}if(v.length<2){msg.innerHTML='<div class="err" style="margin-top:0">❌ Too short!</div>';return;}wc.push(v);renderWC();}
+const NC=['#fff8e1','#e8f5e9','#e3f2fd','#fce4ec','#f3e5f5','#e0f7fa'];
+function renderNotes(){const g=document.getElementById('ngrid');if(!g)return;if(!notes.length){g.innerHTML='<div style="grid-column:span 2;text-align:center;padding:40px;color:#7380a0">No notes yet. Tap + to create one! ✏️</div>';return;}g.innerHTML=notes.map((n,i)=>`<div class="note" style="background:${n.c}" onclick="openNote(${i})"><div style="font-weight:800;font-size:14px;margin-bottom:6px">${n.t}</div><div style="font-size:13px;color:#555;line-height:1.5;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical">${n.b}</div><div style="font-size:11px;color:#7380a0;margin-top:8px">${n.d}</div><button onclick="event.stopPropagation();delNote(${i})" style="position:absolute;top:8px;right:8px;background:rgba(0,0,0,.08);border:none;border-radius:50%;width:24px;height:24px;cursor:pointer;font-size:12px">✕</button></div>`).join('');}
+function newNote(){editN=null;document.getElementById('note-title').value='';document.getElementById('note-body').value='';go('note-editor');}
+function openNote(i){editN=i;document.getElementById('note-title').value=notes[i].t;document.getElementById('note-body').value=notes[i].b;go('note-editor');}
+function saveNote(){const t=document.getElementById('note-title').value.trim()||'Untitled';const b=document.getElementById('note-body').value.trim();if(editN===null)notes.unshift({t,b,c:NC[notes.length%NC.length],d:new Date().toLocaleDateString()});else notes[editN]={...notes[editN],t,b};go('notes');}
+function delNote(i){notes.splice(i,1);renderNotes();}
+function S(id){const el=document.getElementById(id);if(el)el.style.display='block';}
+function H(id){const el=document.getElementById(id);if(el)el.style.display='none';}
+function SE(id,msg){const el=document.getElementById(id);if(el){el.textContent='❌ '+msg;el.style.display='block';}}
+buildGrid();initTranslate();
+</script>
+</body>
+</html>
